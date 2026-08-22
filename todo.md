@@ -24,8 +24,8 @@
 
 ## GitHub publishing checklist
 
-- [ ] Identify the connected GitHub account and whether a SafeDupes repository already exists.
-- [ ] Refine the README using the final project evidence and the existing Archive Control Room logo asset.
-- [ ] Validate documentation links, placeholders, and the repository working tree.
-- [ ] Commit the project with the connected user’s Git identity.
-- [ ] Push the final public repository and confirm its URL.
+- [x] Identified the connected GitHub account and confirmed no existing SafeDupes repository.
+- [x] Refined the README using final project evidence and the Archive Control Room logo asset.
+- [x] Validated documentation placeholders, source formatting, linting, typing, tests, and the repository working tree.
+- [x] Committed the project with the connected user’s Git identity: Tulip.
+- [x] Pushed the final public repository and confirmed its URL.
