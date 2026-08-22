@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Duplicate Evidence - SafeDupes{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1 class="page-title">Duplicate Evidence</h1>
+    {% if scan %}
+    <p class="page-subtitle">Scan from {{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    {% else %}
+    <p class="page-subtitle">No scans found. Start with a scan first.</p>
+    {% endif %}
+</header>
+
+{% if groups %}
+<section class="groups-list">
+    <div class="groups-summary">
+        <span>{{ groups|length }} duplicate groups found</span>
+        <span>Potentially recoverable:
+            {% set total = namespace(value=0) %}
+            {% for g in groups %}{% set total.value = total.value + g.recoverable_bytes %}{% endfor %}
+            {{ (total.value / 1024 / 1024 / 1024)|round(2) }} GB
+        </span>
+    </div>
+
+    <div class="groups-cards">
+        {% for group in groups %}
+        <div class="group-card" id="group-{{ group.id }}">
+            <div class="group-header">
+                <div class="group-info">
+                    <h3 class="group-filename">{{ group.filename }}</h3>
+                    <div class="group-meta">
+                        <span class="meta-item">
+                            <code>{{ group.size|default(0) }} bytes</code>
+                        </span>
+                        <span class="meta-item">{{ group.count }} copies</span>
+                        <span class="meta-item meta-orange">
+                            +{{ (group.recoverable_bytes / 1024)|round(1) }} KB recoverable
+                        </span>
+                    </div>
+                </div>
+                <a href="/groups/{{ group.id }}" class="btn btn-small">View Details</a>
+            </div>
+
+            <!-- Evidence ribbon -->
+            <div class="evidence-ribbon">
+                <div class="ribbon-segment keeper">
+                    <span class="ribbon-label">KEEP</span>
+                    <span class="ribbon-hash">{{ group.digest[:8] }}...</span>
+                </div>
+                <div class="ribbon-connector"></div>
+                <div class="ribbon-segment copies">
+                    <span class="ribbon-label">{{ group.count - 1 }} EXTRA COPIES</span>
+                    <span class="ribbon-hash">verified match</span>
+                </div>
+            </div>
+
+            <div class="group-paths">
+                {% for file in group.files[:3] %}
+                <div class="path-item {% if file.path == group.keeper_recommendation %}keeper{% endif %}">
+                    {% if file.path == group.keeper_recommendation %}
+                    <span class="keeper-badge">Recommended</span>
+                    {% endif %}
+                    <code>{{ file.path }}</code>
+                </div>
+                {% endfor %}
+                {% if group.files|length > 3 %}
+                <div class="path-item more">
+                    <em>+{{ group.files|length - 3 }} more files</em>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% elif scan %}
+<section class="empty-state">
+    <svg class="empty-icon" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="18" fill="var(--archive-blue)" opacity="0.3"/>
+        <path d="M16 24 L22 30 L32 18" stroke="var(--ink-green)" stroke-width="3" fill="none"/>
+    </svg>
+    <h2>No duplicates found</h2>
+    <p>All scanned files are unique. No storage can be recovered.</p>
+    <a href="/scan" class="btn btn-secondary">Scan Another Directory</a>
+</section>
+{% else %}
+<section class="empty-state">
+    <h2>No scans yet</h2>
+    <p>Start by scanning a directory to find duplicate files.</p>
+    <a href="/scan" class="btn btn-primary">Start Scan</a>
+</section>
+{% endif %}
+{% endblock %}

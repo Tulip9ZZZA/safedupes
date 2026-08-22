@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Restore Log - SafeDupes{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1 class="page-title">Restore Log</h1>
+    <p class="page-subtitle">History of files restored from quarantine</p>
+</header>
+
+{% if restores %}
+<section class="restore-list">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date/Time</th>
+                <th>Manifest</th>
+                <th>Files Restored</th>
+                <th>Failed</th>
+                <th>Conflicts</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for restore in restores %}
+            <tr>
+                <td><code>{{ restore.action_time.strftime('%Y-%m-%d %H:%M') }}</code></td>
+                <td><code class="truncate" title="{{ restore.manifest_path }}">{{ restore.manifest_path|replace('/home/', '~/') }}</code></td>
+                <td><span class="status-badge status-success">{{ restore.files_restored }}</span></td>
+                <td>{% if restore.files_failed > 0 %}<span class="status-badge status-error">{{ restore.files_failed }}</span>{% else %}—{% endif %}</td>
+                <td>{% if restore.conflicts_detected > 0 %}<span class="status-badge status-warning">{{ restore.conflicts_detected }}</span>{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<div class="info-box">
+    <h3>How to Restore Files</h3>
+    <ol>
+        <li>Find the manifest file (usually in <code>~/.safedupes/manifests/</code>)</li>
+        <li>Preview what will be restored:
+            <br><code>safedupes restore /path/to/manifest.json</code>
+        </li>
+        <li>Execute the restore:
+            <br><code>safedupes restore /path/to/manifest.json --execute</code>
+        </li>
+        <li>If there are conflicts, use <code>--force</code> to overwrite existing files</li>
+    </ol>
+</div>
+{% else %}
+<section class="empty-state">
+    <svg class="empty-icon" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 12 L24 24 L32 28" stroke="var(--archive-blue)" stroke-width="3" fill="none"/>
+        <circle cx="24" cy="24" r="16" stroke="var(--ink-green)" stroke-width="2" fill="none" opacity="0.5"/>
+    </svg>
+    <h2>No restore history</h2>
+    <p>Restored files will appear here with their results.</p>
+    <a href="/quarantine" class="btn btn-secondary">View Quarantine</a>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SafeDupes{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/app.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;400;600&family=Fira+Sans:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation Rail -->
+        <nav class="nav-rail" aria-label="Main navigation">
+            <div class="nav-brand">
+                <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+                    <!-- SafeDupes mark: three offset file tabs forming a loop -->
+                    <rect x="8" y="12" width="14" height="18" rx="2" fill="var(--ink-green)" opacity="0.9"/>
+                    <rect x="18" y="16" width="14" height="18" rx="2" fill="var(--archive-blue)" opacity="0.85"/>
+                    <rect x="26" y="20" width="14" height="18" rx="2" fill="var(--signal-orange)" opacity="0.8"/>
+                </svg>
+                <span class="brand-name">SafeDupes</span>
+            </div>
+
+            <ul class="nav-list" role="menubar">
+                <li role="none">
+                    <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}" role="menuitem">
+                        <span class="nav-icon" aria-hidden="true">◐</span>
+                        <span class="nav-label">Overview</span>
+                    </a>
+                </li>
+                <li role="none">
+                    <a href="/scan" class="nav-link {% if '/scan' in request.url.path %}active{% endif %}" role="menuitem">
+                        <span class="nav-icon" aria-hidden="true">⌕</span>
+                        <span class="nav-label">Scan Archive</span>
+                    </a>
+                </li>
+                <li role="none">
+                    <a href="/groups" class="nav-link {% if '/groups' in request.url.path %}active{% endif %}" role="menuitem">
+                        <span class="nav-icon" aria-hidden="true">≣</span>
+                        <span class="nav-label">Duplicate Evidence</span>
+                    </a>
+                </li>
+                <li role="none">
+                    <a href="/quarantine" class="nav-link {% if '/quarantine' in request.url.path %}active{% endif %}" role="menuitem">
+                        <span class="nav-icon" aria-hidden="true">⊞</span>
+                        <span class="nav-label">Quarantine</span>
+                    </a>
+                </li>
+                <li role="none">
+                    <a href="/restore" class="nav-link {% if '/restore' in request.url.path %}active{% endif %}" role="menuitem">
+                        <span class="nav-icon" aria-hidden="true">↺</span>
+                        <span class="nav-label">Restore Log</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="nav-footer">
+                <span class="version">v{{ app_version }}</span>
+                {% if demo_mode %}
+                <span class="demo-badge">DEMO</span>
+                {% endif %}
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% if demo_mode %}
+            <div class="demo-banner" role="alert">
+                <strong>DEMO MODE:</strong> Showing sample data. No real files are being scanned.
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

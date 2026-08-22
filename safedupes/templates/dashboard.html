@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Overview - SafeDupes{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1 class="page-title">Archive Control Room</h1>
+    <p class="page-subtitle">Reclaim storage without losing control of your files</p>
+</header>
+
+<section class="dashboard-stats">
+    <div class="stat-card">
+        <span class="stat-label">Files Inspected</span>
+        <span class="stat-value">{{ latest_scan.files_scanned if latest_scan else 0 }}</span>
+    </div>
+
+    <div class="stat-card highlight">
+        <span class="stat-label">Duplicate Groups</span>
+        <span class="stat-value stat-value-orange">{{ duplicate_groups }}</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Potentially Recoverable</span>
+        <span class="stat-value">{{ recoverable_formatted }}</span>
+    </div>
+</section>
+
+{% if latest_scan %}
+<section class="recent-scan">
+    <div class="card">
+        <div class="card-header">
+            <h2>Most Recent Scan</h2>
+            <span class="scan-date">{{ latest_scan.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+        </div>
+
+        <div class="scan-details">
+            <div class="detail-row">
+                <span class="detail-label">Scan ID:</span>
+                <code class="detail-value">{{ latest_scan.id[:8] }}...</code>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Roots:</span>
+                <span class="detail-value">{{ latest_scan.roots|length }} path(s)</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Status:</span>
+                <span class="status-badge status-{{ latest_scan.status.value }}">{{ latest_scan.status.value }}</span>
+            </div>
+        </div>
+
+        <div class="card-actions">
+            <a href="/groups?scan_id={{ latest_scan.id }}" class="btn btn-primary">
+                Review {{ duplicate_groups }} groups
+            </a>
+            <a href="/scan" class="btn btn-secondary">New Scan</a>
+        </div>
+    </div>
+</section>
+{% else %}
+<section class="empty-state">
+    <svg class="empty-icon" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="10" y="14" width="12" height="16" rx="2" fill="var(--ink-green)" opacity="0.6"/>
+        <rect x="18" y="18" width="12" height="16" rx="2" fill="var(--archive-blue)" opacity="0.5"/>
+        <rect x="26" y="22" width="12" height="16" rx="2" fill="var(--signal-orange)" opacity="0.4"/>
+    </svg>
+    <h2>No scans yet</h2>
+    <p>Start by scanning a directory to find duplicate files.</p>
+    <a href="/scan" class="btn btn-primary">Start Your First Scan</a>
+</section>
+{% endif %}
+
+{% if scans and scans|length > 1 %}
+<section class="scan-history">
+    <h2>Recent Scan History</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Files</th>
+                <th>Duplicate Groups</th>
+                <th>Recoverable</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for scan in scans[1:5] %}
+            <tr>
+                <td><code>{{ scan.created_at.strftime('%Y-%m-%d') }}</code></td>
+                <td>{{ scan.files_scanned }}</td>
+                <td>{{ scan.duplicate_groups }}</td>
+                <td>${{ (scan.recoverable_bytes / 1024 / 1024 / 1024)|round(2) }} GB</td>
+                <td><span class="status-badge status-{{ scan.status.value }}">{{ scan.status.value }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+
+<div class="safety-notice">
+    <strong>Safety First:</strong> SafeDupes never permanently deletes files.
+    Extra copies are moved to quarantine where they can be restored at any time.
+</div>
+{% endblock %}
