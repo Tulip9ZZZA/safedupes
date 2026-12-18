@@ -3,7 +3,11 @@
 <div align="center">
 
 <a href="https://github.com/Tulip9ZZZA/safedupes">
-  <img src="assets/safedupes-lockup.svg" alt="SafeDupes logo" width="420"/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/safedupes-lockup-dark.svg"/>
+    <source media="(prefers-color-scheme: light)" srcset="assets/safedupes-lockup.svg"/>
+    <img src="assets/safedupes-lockup.svg" alt="SafeDupes logo" width="420"/>
+  </picture>
 </a>
 
 <h3>Local-first duplicate finder and disk cleaner in Rust</h3>
@@ -81,7 +85,7 @@ Both versions share the schema-v1 manifest format, so a quarantine batch created
 ## Desktop App
 
 <div align="center">
-  <img src="docs/screenshot.png" alt="SafeDupes v2 desktop application" width="760"/>
+  <img src="docs/screenshot.png" alt="SafeDupes v2 desktop interface" width="860"/>
 </div>
 
 The desktop app (`safedupes-app`) gives you a review-first workflow without needing the terminal:
