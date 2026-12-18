@@ -1,34 +1,3 @@
-# Local environment and secrets
-.env
-.env.local
-*.env.*
-
-# Python environments, bytecode, and package metadata
-.venv/
-venv/
-__pycache__/
-*.py[cod]
-*.egg-info/
-
-# Local SafeDupes runtime state
-.safedupes/
-*.db
-*.sqlite
-*.sqlite3
-
-# Build and test artifacts
-dist/
-build/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-coverage/
-
-# Editors and operating systems
-.vscode/
-.idea/
-*.sw[op]
-.DS_Store
-Thumbs.db
+/target
+Cargo.lock.bak
+*.swp

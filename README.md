@@ -1,172 +1,191 @@
-<p align="center">
-  <img src="assets/safedupes-mark.svg" width="92" alt="SafeDupes offset archival file-tab logo" />
-</p>
+<div align="center">
 
-<h1 align="center">SafeDupes</h1>
+<img src="assets/safedupes-lockup.svg" alt="SafeDupes" width="420"/>
 
-<p align="center"><strong>Reclaim storage without losing control of your files.</strong></p>
+**Reclaim your disk. Keep your files safe. One binary, zero cloud.**
 
-<p align="center">
-  <a href="https://github.com/Tulip9ZZZA/safedupes/actions/workflows/ci.yml"><img src="https://github.com/Tulip9ZZZA/safedupes/actions/workflows/ci.yml/badge.svg" alt="Quality workflow status" /></a>
-  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12 or later" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f" alt="MIT License" /></a>
-</p>
+[![CI](https://github.com/Tulip9ZZZA/safedupes/actions/workflows/ci.yml/badge.svg)](https://github.com/Tulip9ZZZA/safedupes/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-3D5A80.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-D95B2B)](README.md#platforms)
+[![Safety](https://img.shields.io/badge/deletes%20files-never%2C%20quarantine%20only-142821.svg)](#the-safety-model)
 
-**SafeDupes** is a local-first Python application for people whose Downloads folders, project archives, backups, and external drives contain copies they do not trust themselves to remove. It finds **exact** duplicates with SHA-256 verification, explains the evidence, recommends a keeper, and moves only reviewed extra copies into a reversible quarantine.
+</div>
 
-It runs on your machine. The core product needs **no API key, cloud account, AI service, or internet connection**.
+---
 
-## What it does
+SafeDupes is a local-first duplicate finder and disk reclamation suite,
+rewritten in v2 from its Python/FastAPI alpha into a Rust workspace. It
+finds byte-identical files and visually similar images, explains exactly
+what it recommends keeping and why, and never deletes anything: every
+reclaimed file moves into a reversible quarantine with a fsynced, atomic
+JSON manifest you can restore from at any time.
 
-| Capability | What it means in practice |
-| --- | --- |
-| Exact duplicate detection | Identifies matching file contents, not merely similar filenames such as `Gamelofi (1).mp3`. |
-| Evidence before action | Shows file paths, byte counts, SHA-256 fingerprints, and a keeper recommendation. |
-| Preview-first quarantine | Reports what would move by default; only `--execute` moves reviewed copies. |
-| Reversible recovery | Writes a manifest for every executed quarantine so files can be restored later. |
-| No-overwrite restore | Existing files at a restore destination are conflicts, never overwritten. |
-| Friendly local UI | Includes the Archive Control Room browser interface for people who do not want to use terminal commands. |
+<div align="center">
+<img src="assets/safedupes-test-sheet.png" alt="SafeDupes mark at 16, 24 and 48 px, one-colour, reversed and icon" width="560"/>
+</div>
+
+## Screenshot
+
+<div align="center">
+<img src="docs/screenshot.png" alt="SafeDupes v2 desktop app" width="720"/>
+</div>
+
+Review-first desktop app: tabs for exact and similar groups, folder
+picker, similarity sliders, and the promise printed where your cursor
+goes: everything quarantines, nothing deletes.
+
+## Why v2
+
+| | v0.1.0 (Python) | v2 (Rust) |
+| --- | --- | --- |
+| Runtime | Python 3.12 + venv required | One native binary, no runtime |
+| Hashing | ThreadPoolExecutor, GIL-bound | rayon-parallel, lock-free progress |
+| Grouping digest | SHA-256 | BLAKE3 (fast), SHA-256 kept for manifests |
+| Similar images | Not available | dHash + pHash + BK-tree clustering |
+| UI | Flask web app | egui desktop app + headless CLI |
+| Cleanup scope | Duplicates only | Duplicates, similar, large, old, hygiene, junk rules, hardlinks, snapshots, disk diagnostics |
+
+Both versions share the same manifest schema (v1), so a manifest written by
+one restores with the other.
 
 ## The safety model
 
-SafeDupes does not delete files in the normal workflow. It follows this path:
+Nothing here is marketing; it is enforced in code and covered by tests.
 
-```text
-Select folders → scan and hash → review exact duplicate evidence
-→ preview a quarantine → execute only when approved → restore from a manifest if needed
-```
-
-Before a file moves, SafeDupes checks that its size, modification time, and SHA-256 digest still match the scan record. A changed, missing, or conflicting file is reported and left alone.
-
-> **Important:** Keep a normal backup for important files. SafeDupes is designed to reduce risk, not replace a backup strategy.
+1. **Preview first.** Every command shows you what would happen before
+   anything moves. The cleaner is preview-only until you pass `--apply`.
+2. **Quarantine, never delete.** Files move to
+   `~/.safedupes/quarantine/YYYY-MM-DD/<uuid8>_<name>` with a unique path
+   that is never overwritten.
+3. **Re-verify before every move.** Size, mtime and a full re-hash of the
+   live file must still match the scan record. A file changed after the
+   scan is refused, not moved.
+4. **Atomic, fsynced manifests.** Each batch writes schema-v1 JSON via
+   temp file, flush, fsync and atomic rename. Restore re-verifies every
+   quarantined copy before touching anything.
+5. **Restore never overwrites.** If the original path exists again, that
+   is a conflict: reported, left alone, and your file stays quarantined
+   for you to resolve.
+6. **Symlinks are not followed** by default. Excluded directories are
+   pruned before descent. All paths are treated as untrusted input.
+7. **Offline.** Zero telemetry, zero API keys, zero network calls.
 
 ## Quick start
 
-SafeDupes requires **Python 3.12 or later**.
+### Build
 
 ```bash
 git clone https://github.com/Tulip9ZZZA/safedupes.git
 cd safedupes
-
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-python -m pip install -e ".[dev]"
+cargo build --release -p safedupes-cli
+./target/release/safedupes --help
 ```
 
-Run a safe configuration check:
+### Find duplicates
 
 ```bash
-safedupes doctor
+# Scan and list exact duplicate groups with the keeper and its reason
+safedupes duplicates ~/Pictures ~/Downloads
+
+# JSON for scripts
+safedupes --json duplicates ~/Pictures
+
+# Perceptually similar images (the v2 wedge)
+safedupes similar --dhash 8 --phash 10 ~/Pictures
 ```
 
-## Use the command line
-
-Start by scanning only folders you explicitly choose. A scan reads metadata and hashes files; it does not move or delete anything.
+### Reclaim, reversibly
 
 ```bash
-safedupes scan ~/Downloads ~/Documents
-safedupes groups
-safedupes report --format table
+safedupes scan ~/Pictures --save pics          # persist a session
+safedupes quarantine --session ~/.safedupes/sessions/pics.json --dry-run
+safedupes quarantine --session ~/.safedupes/sessions/pics.json
+safedupes verify ~/.safedupes/manifests/quarantine_*.json
+safedupes restore --manifest ~/.safedupes/manifests/quarantine_*.json --dry-run
+safedupes restore --manifest ~/.safedupes/manifests/quarantine_*.json
 ```
 
-When you see a group you have reviewed, preview the quarantine action first:
+### More reclamation tools
 
 ```bash
-safedupes quarantine GROUP_ID --keep /path/to/the-copy-you-want-to-keep
+safedupes large --min 500M ~          # big files
+safedupes old --days 365 ~            # untouched for a year
+safedupes hygiene ~                   # empty files/dirs, broken symlinks
+safedupes clean                       # junk rules, PREVIEW ONLY
+safedupes clean --apply               # matched junk goes to quarantine
+safedupes hardlink --session ...      # opt-in same-FS dedup for power users
+safedupes whyfull ~                   # why is my disk still full?
+safedupes smoke                       # self-test the whole safety chain
 ```
 
-Only after reviewing the preview should you execute it:
+### Desktop app
 
 ```bash
-safedupes quarantine GROUP_ID --keep /path/to/the-copy-you-want-to-keep --execute
+cargo run --release -p safedupes-app
 ```
 
-Every executed action produces a local manifest. Preview or restore it like this:
+Folder picker, non-blocking progress with cancel, thumbnail previews,
+side-by-side similar review, Smart Select reasons, one-click reversible
+quarantine and manifest restore. See [ADR 0001](docs/adr/0001-desktop-ui-framework.md)
+for the egui decision.
 
-```bash
-safedupes restore ~/.safedupes/manifests/quarantine_YYYYMMDD_HHMMSS_XXXXXXXX.json
-safedupes restore ~/.safedupes/manifests/quarantine_YYYYMMDD_HHMMSS_XXXXXXXX.json --execute
-```
+## Benchmarks
 
-Existing restore destinations are skipped and reported as conflicts. SafeDupes never overwrites them.
+Measured head to head against the Python v0.1.0 production pipeline on
+identical duplicate-heavy fixtures (see [docs/benchmarks.md](docs/benchmarks.md)):
 
-## Use the friendly interface
+| Fixture | Python v0.1.0 | Rust v2 | Speedup |
+| --- | --- | --- | --- |
+| 780 MiB, 51 files | 0.48 s | 0.30 s | 1.6x |
+| 2.9 GiB, 92 files | 1.62 s | 0.92 s | 1.8x |
 
-If you prefer not to use commands, start the localhost-only interface:
+## Platforms
 
-```bash
-safedupes web
-```
-
-Then open [http://127.0.0.1:8000](http://127.0.0.1:8000). The **Archive Control Room** guides you through five clear stages: Overview, Scan Archive, Duplicate Evidence, Quarantine, and Restore Log. Its deep ink-green rail, archive-blue structure, mineral workspace, and signal-orange recovery cues are intentional visual signals—not a generic dashboard theme.
-
-## How it works
-
-```mermaid
-flowchart LR
-    A[Selected local folders] --> B[Size grouping]
-    B --> C[Chunked SHA-256 hashing]
-    C --> D[Exact duplicate groups]
-    D --> E[Keeper recommendation]
-    E --> F[Preview]
-    F --> G[Manifest-backed quarantine]
-    G --> H[Conflict-safe restore]
-```
-
-The scanner uses bounded parallel hashing and chunked reads to avoid loading large files into memory. Scan records, groups, and audit history stay in a local SQLite database.
-
-## Project map
-
-```text
-safedupes/
-├── scanner.py          # Local filesystem traversal and bounded hashing work
-├── grouping.py         # Size and digest grouping for exact duplicates
-├── recommendations.py  # Keeper recommendation rules
-├── database.py         # Local SQLite persistence
-├── quarantine.py       # Preview and non-overwriting file movement
-├── manifests.py        # Durable manifests and conflict-safe restore
-├── cli.py              # Typer command-line interface
-├── web.py              # FastAPI routes for the local interface
-├── templates/          # Server-rendered Archive Control Room pages
-└── static/             # Interface styles, logo, and focused browser behavior
-```
-
-## Configuration
-
-All settings are optional and local. None are API keys or secrets.
-
-| Variable | Default | Purpose |
+| OS | Status | Notes |
 | --- | --- | --- |
-| `SAFEDUPES_DATABASE_PATH` | `~/.safedupes/safedupes.db` | Local SQLite database path |
-| `SAFEDUPES_QUARANTINE_ROOT` | `~/.safedupes/quarantine` | Local quarantine directory |
-| `SAFEDUPES_HASH_CHUNK_SIZE` | `1048576` | Bytes read per hashing chunk |
-| `SAFEDUPES_MAX_WORKERS` | `4` | Maximum parallel hash workers |
-| `SAFEDUPES_WEB_HOST` | `127.0.0.1` | Local interface bind address |
-| `SAFEDUPES_WEB_PORT` | `8000` | Local interface port |
+| Linux x86_64 | Primary | Tested here; GTK-free portal folder picker |
+| Windows x86_64 | Primary | CI cross-build via `x86_64-pc-windows-msvc` |
+| macOS | Supported | aarch64 + x86_64, unsigned |
 
-## Quality checks
+Idle RAM target: under 80 MB for the desktop app; the CLI scales its
+buffer pool to your `--threads` choice.
 
-The project includes automated checks for formatting, linting, typing, tests, and package builds.
+## Workspace layout
 
-```bash
-ruff format --check .
-ruff check .
-mypy safedupes
-pytest -q
-python -m build
-PYTHONPATH=. python scripts/release_smoke.py
+```
+crates/
+  safedupes-core/   scanner, hashing, grouping, perceptual, similar,
+                    recommend, quarantine, manifests, findings, cleaner,
+                    hardlink, snapshot, diagnostics, config, models, errors
+  safedupes-cli/    headless CLI (scan, duplicates, similar, large, old,
+                    hygiene, clean, quarantine, restore, verify, doctor,
+                    hardlink, snapshot, whyfull, smoke)
+  safedupes-app/    egui desktop review UI
 ```
 
-The release smoke test uses only a temporary directory and verifies preview, quarantine, manifest creation, restore-conflict protection, and restore.
+Deep modules, narrow interfaces: the CLI and GUI touch the core only
+through its public API.
 
-## Scope and limitations
+## Development
 
-SafeDupes is intentionally a local, exact-duplicate tool. It does not yet find visually similar images, semantically similar documents, cloud-drive duplicates, or near-duplicate media. It does not automatically delete files, monitor folders continuously, or provide cross-device synchronization.
+```bash
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+safedupes smoke
+```
 
-## Contributing and security
+Repo guardrails live in [AGENTS.md](AGENTS.md) and
+[CODING_STANDARDS.md](CODING_STANDARDS.md); domain vocabulary is pinned in
+[GLOSSARY.md](GLOSSARY.md). Architecture decisions are recorded under
+[docs/adr/](docs/adr/).
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the actual development workflow and quality requirements. Read [SECURITY.md](SECURITY.md) before reporting a vulnerability; the maintainer must configure the private contact placeholder before treating this repository as a stable public release.
+## Security
+
+Please read [SECURITY.md](SECURITY.md). In short: this tool moves files
+only into quarantine and never phones home; report anything that behaves
+otherwise.
 
 ## License
 
-SafeDupes is distributed under the [MIT License](LICENSE).
+MIT. See [LICENSE](LICENSE).

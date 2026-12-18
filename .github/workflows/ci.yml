@@ -1,27 +1,74 @@
-name: Quality
+name: CI
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
-  verify:
-    runs-on: ubuntu-latest
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: "3.12"
-      - name: Install the package and development tools
-        run: python -m pip install --upgrade pip && python -m pip install -e ".[dev]"
-      - name: Verify formatting
-        run: ruff format --check .
-      - name: Lint
-        run: ruff check .
-      - name: Type check
-        run: mypy safedupes
-      - name: Test
-        run: pytest -q
-      - name: Build
-        run: python -m build
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy (zero warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+      - name: Safety smoke
+        run: cargo run -p safedupes-cli -- smoke
+
+  release-binaries:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: checks
+    permissions:
+      contents: write
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            name: safedupes-linux-x86_64
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            name: safedupes-windows-x86_64
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            name: safedupes-macos-aarch64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: Package (unix)
+        if: runner.os != 'Windows'
+        run: |
+          cd target/${{ matrix.target }}/release
+          tar czf ../../../${{ matrix.name }}.tar.gz safedupes safedupes-app
+      - name: Package (windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path target/${{ matrix.target }}/release/safedupes.exe, target/${{ matrix.target }}/release/safedupes-app.exe -DestinationPath ${{ matrix.name }}.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            safedupes-*.tar.gz
+            safedupes-*.zip

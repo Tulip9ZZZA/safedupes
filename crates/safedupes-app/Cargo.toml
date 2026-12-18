@@ -1,0 +1,18 @@
+[package]
+name = "safedupes-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Desktop review UI for SafeDupes v2."
+
+[dependencies]
+safedupes-core = { workspace = true }
+eframe = "0.33"
+egui = "0.33"
+image = { workspace = true }
+serde = { workspace = true }
+rayon = { workspace = true }
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }

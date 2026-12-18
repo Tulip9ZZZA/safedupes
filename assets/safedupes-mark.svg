@@ -1,9 +1,8 @@
-<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="SafeDupes logo">
-    <!-- SafeDupes mark: three offset archival file tabs forming a contained loop -->
-    <!-- Deep ink green base tab -->
-    <rect x="8" y="12" width="14" height="18" rx="2" fill="#1a2e2a" opacity="0.9"/>
-    <!-- Archive blue middle tab -->
-    <rect x="18" y="16" width="14" height="18" rx="2" fill="#3d5a80" opacity="0.85"/>
-    <!-- Signal Orange accent tab -->
-    <rect x="26" y="20" width="14" height="18" rx="2" fill="#D95B2B" opacity="0.8"/>
+<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="SafeDupes mark">
+  <title>SafeDupes: twin file cards, one keeper</title>
+  
+  <rect x="24" y="22" width="36" height="50" rx="7" fill="#3D5A80"/>
+  <rect x="38" y="30" width="36" height="50" rx="7" fill="#142821"
+        stroke="#ffffff" stroke-width="4.5"/>
+  <rect x="41" y="30" width="14" height="10" rx="4" fill="#D95B2B"/>
 </svg>

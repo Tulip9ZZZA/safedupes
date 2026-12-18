@@ -1,0 +1,8 @@
+<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="SafeDupes mark">
+  <title>SafeDupes: twin file cards, one keeper</title>
+  
+  <rect x="24" y="22" width="36" height="50" rx="7" fill="#F7F5F0"/>
+  <rect x="38" y="30" width="36" height="50" rx="7" fill="#ffffff"
+        stroke="#142821" stroke-width="4.5"/>
+  <rect x="41" y="30" width="14" height="10" rx="4" fill="#D95B2B"/>
+</svg>

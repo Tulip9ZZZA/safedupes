@@ -1,0 +1,12 @@
+<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="SafeDupes icon">
+  <title>SafeDupes app icon</title>
+  <path d="M48 5 L85 12.5 V46 C85 67.5 70 83.5 48 91 C26 83.5 11 67.5 11 46 V12.5 Z"
+        fill="#142821" stroke="#142821" stroke-width="7" stroke-linejoin="round"/>
+  <g transform="translate(2.5 0)">
+    
+  <rect x="24" y="22" width="36" height="50" rx="7" fill="#E9F0F4"/>
+  <rect x="38" y="30" width="36" height="50" rx="7" fill="#ffffff"
+        stroke="#c9d6de" stroke-width="4.5"/>
+  <rect x="41" y="30" width="14" height="10" rx="4" fill="#D95B2B"/>
+  </g>
+</svg>
