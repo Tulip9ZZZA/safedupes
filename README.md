@@ -1,191 +1,258 @@
+<a id="readme-top"></a>
+
 <div align="center">
 
-<img src="assets/safedupes-lockup.svg" alt="SafeDupes" width="420"/>
+<a href="https://github.com/Tulip9ZZZA/safedupes">
+  <img src="assets/safedupes-lockup.svg" alt="SafeDupes logo" width="420"/>
+</a>
 
-**Reclaim your disk. Keep your files safe. One binary, zero cloud.**
+<h3>Local-first duplicate finder and disk cleaner in Rust</h3>
 
-[![CI](https://github.com/Tulip9ZZZA/safedupes/actions/workflows/ci.yml/badge.svg)](https://github.com/Tulip9ZZZA/safedupes/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-3D5A80.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-D95B2B)](README.md#platforms)
-[![Safety](https://img.shields.io/badge/deletes%20files-never%2C%20quarantine%20only-142821.svg)](#the-safety-model)
+<p>
+  Find byte-identical files and visually similar photos, see why each keeper is recommended,
+  and reclaim disk space through a reversible quarantine. One native binary, zero cloud, zero permanent deletes.
+</p>
+
+<p>
+  <a href="https://github.com/Tulip9ZZZA/safedupes/actions/workflows/ci.yml"><img src="https://github.com/Tulip9ZZZA/safedupes/actions/workflows/ci.yml/badge.svg" alt="CI status"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3D5A80.svg" alt="MIT License"/></a>
+  <a href="#platforms"><img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows%20%7C%20macOS-D95B2B.svg" alt="Platforms"/></a>
+  <a href="#the-safety-model"><img src="https://img.shields.io/badge/Deletes%20Files-Never%20(Quarantine%20Only)-142821.svg" alt="Quarantine Only"/></a>
+  <img src="https://img.shields.io/badge/Rust-1.80%2B-142821.svg" alt="Rust 1.80+"/>
+</p>
+
+<p>
+  <a href="https://github.com/Tulip9ZZZA/safedupes/releases"><strong>Download Release</strong></a>
+  &middot;
+  <a href="#quick-start">Quick Start</a>
+  &middot;
+  <a href="https://github.com/Tulip9ZZZA/safedupes/issues/new">Report Bug</a>
+  &middot;
+  <a href="https://github.com/Tulip9ZZZA/safedupes/issues/new">Request Feature</a>
+</p>
 
 </div>
 
----
+<details>
+  <summary>Table of Contents</summary>
+  <ol>
+    <li><a href="#about-safedupes">About SafeDupes</a></li>
+    <li><a href="#desktop-app">Desktop App</a></li>
+    <li><a href="#the-safety-model">The Safety Model</a></li>
+    <li><a href="#quick-start">Quick Start</a></li>
+    <li><a href="#usage">Usage</a></li>
+    <li><a href="#benchmarks">Benchmarks</a></li>
+    <li><a href="#platforms">Platforms</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
+  </ol>
+</details>
 
-SafeDupes is a local-first duplicate finder and disk reclamation suite,
-rewritten in v2 from its Python/FastAPI alpha into a Rust workspace. It
-finds byte-identical files and visually similar images, explains exactly
-what it recommends keeping and why, and never deletes anything: every
-reclaimed file moves into a reversible quarantine with a fsynced, atomic
-JSON manifest you can restore from at any time.
+## About SafeDupes
 
-<div align="center">
-<img src="assets/safedupes-test-sheet.png" alt="SafeDupes mark at 16, 24 and 48 px, one-colour, reversed and icon" width="560"/>
-</div>
+SafeDupes v2 is a ground-up Rust rewrite of the original Python v0.1.0 alpha. It targets people who want their storage organized without risking family photos or project archives, including anyone running older hardware where Electron apps chew through RAM.
 
-## Screenshot
+Every scan runs offline. Exact duplicates are matched by size and BLAKE3 digest; visually similar photos are clustered with perceptual hashes (dHash + pHash over a BK-tree). Before anything moves, SafeDupes explains which copy it recommends keeping and why, then moves non-keepers into a dated quarantine folder backed by an atomic JSON manifest.
 
-<div align="center">
-<img src="docs/screenshot.png" alt="SafeDupes v2 desktop app" width="720"/>
-</div>
+### v0.1.0 (Python) vs v2 (Rust)
 
-Review-first desktop app: tabs for exact and similar groups, folder
-picker, similarity sliders, and the promise printed where your cursor
-goes: everything quarantines, nothing deletes.
-
-## Why v2
-
-| | v0.1.0 (Python) | v2 (Rust) |
+| Area | v0.1.0 (Python) | v2 (Rust) |
 | --- | --- | --- |
-| Runtime | Python 3.12 + venv required | One native binary, no runtime |
-| Hashing | ThreadPoolExecutor, GIL-bound | rayon-parallel, lock-free progress |
-| Grouping digest | SHA-256 | BLAKE3 (fast), SHA-256 kept for manifests |
-| Similar images | Not available | dHash + pHash + BK-tree clustering |
-| UI | Flask web app | egui desktop app + headless CLI |
-| Cleanup scope | Duplicates only | Duplicates, similar, large, old, hygiene, junk rules, hardlinks, snapshots, disk diagnostics |
+| Distribution | Python 3.12 + virtual environment | Native binaries (`safedupes` CLI + `safedupes-app` GUI) |
+| Parallel hashing | `ThreadPoolExecutor` (GIL-bound) | `rayon` work-stealing pool with lock-free progress |
+| Grouping hash | SHA-256 | BLAKE3 for grouping, SHA-256 preserved for manifests |
+| Similar images | None | dHash + pHash + BK-tree clustering |
+| Interface | Local web server | Native `egui` desktop app + scriptable CLI (`--json`) |
+| Extra tools | Exact duplicates only | Large files, old files, hygiene, junk rules, hardlinks, snapshots, `whyfull` |
 
-Both versions share the same manifest schema (v1), so a manifest written by
-one restores with the other.
+Both versions share the schema-v1 manifest format, so a quarantine batch created by v0.1.0 restores cleanly under v2 and vice versa.
 
-## The safety model
+### Built With
 
-Nothing here is marketing; it is enforced in code and covered by tests.
+![Rust](https://img.shields.io/badge/Rust-000000?style=flat&logo=rust&logoColor=white)
+![egui](https://img.shields.io/badge/egui%20%2F%20eframe-3D5A80?style=flat)
+![BLAKE3](https://img.shields.io/badge/BLAKE3-142821?style=flat)
+![Rayon](https://img.shields.io/badge/Rayon-D95B2B?style=flat)
 
-1. **Preview first.** Every command shows you what would happen before
-   anything moves. The cleaner is preview-only until you pass `--apply`.
-2. **Quarantine, never delete.** Files move to
-   `~/.safedupes/quarantine/YYYY-MM-DD/<uuid8>_<name>` with a unique path
-   that is never overwritten.
-3. **Re-verify before every move.** Size, mtime and a full re-hash of the
-   live file must still match the scan record. A file changed after the
-   scan is refused, not moved.
-4. **Atomic, fsynced manifests.** Each batch writes schema-v1 JSON via
-   temp file, flush, fsync and atomic rename. Restore re-verifies every
-   quarantined copy before touching anything.
-5. **Restore never overwrites.** If the original path exists again, that
-   is a conflict: reported, left alone, and your file stays quarantined
-   for you to resolve.
-6. **Symlinks are not followed** by default. Excluded directories are
-   pruned before descent. All paths are treated as untrusted input.
-7. **Offline.** Zero telemetry, zero API keys, zero network calls.
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-## Quick start
+## Desktop App
 
-### Build
+<div align="center">
+  <img src="docs/screenshot.png" alt="SafeDupes v2 desktop application" width="760"/>
+</div>
+
+The desktop app (`safedupes-app`) gives you a review-first workflow without needing the terminal:
+
+- **Drag-and-drop folders** straight from your file manager, or use the native folder picker.
+- **Dark and Light themes** built from the SafeDupes palette, switchable in one click.
+- **Smart Select with manual override**: see why a file is marked `KEEP`, or click `Set as keeper` on any other copy in the group.
+- **Live search and filtering** across duplicate and similar image groups, with thumbnail previews.
+- **Non-blocking scans** with live counters and a `Cancel` button, plus one-click `Restore last` from the top bar.
+
+See [ADR 0001](docs/adr/0001-desktop-ui-framework.md) for why `egui` was chosen over Electron and Tauri.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## The Safety Model
+
+Every guarantee below is enforced in `safedupes-core` and covered by automated tests:
+
+1. **Preview before action.** Scanning and cleaning default to read-only. `safedupes clean` prints matches without touching disk until you pass `--apply`.
+2. **Quarantine only.** Files move to `~/.safedupes/quarantine/YYYY-MM-DD/<uuid8>_<name>` with a unique destination name so nothing is overwritten or permanently deleted.
+3. **Pre-move verification.** Right before moving a file, SafeDupes re-checks its size, modification time, and content hash against the scan record. If the file changed after scanning, the move is refused.
+4. **Atomic, fsynced manifests.** Every quarantine batch writes a schema-v1 JSON manifest via temporary file, flush, `fsync`, and atomic rename.
+5. **Conflict-safe restore.** Restoring re-verifies each quarantined file first. If another file now occupies the original path, SafeDupes reports the conflict and leaves both files untouched.
+6. **Safe traversal.** Symlinks are not followed by default, and excluded folders are pruned before descent.
+7. **100% offline.** No telemetry, no accounts, no network calls.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Quick Start
+
+### Option 1: Prebuilt Binaries
+
+Grab the latest archive for Linux (`x86_64`), Windows (`x86_64`), or macOS (`aarch64`) from [GitHub Releases](https://github.com/Tulip9ZZZA/safedupes/releases). Each archive includes both `safedupes` (CLI) and `safedupes-app` (GUI).
+
+### Option 2: Build from Source
+
+Requires Rust `1.80` or newer ([rustup.rs](https://rustup.rs)).
 
 ```bash
 git clone https://github.com/Tulip9ZZZA/safedupes.git
 cd safedupes
-cargo build --release -p safedupes-cli
+cargo build --release
+```
+
+This builds both binaries into `target/release/`:
+
+```bash
+# Run the desktop app
+./target/release/safedupes-app
+
+# Or run the CLI
 ./target/release/safedupes --help
 ```
 
-### Find duplicates
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Usage
+
+### Find exact duplicates and similar photos
 
 ```bash
-# Scan and list exact duplicate groups with the keeper and its reason
+# List exact duplicate groups with the recommended keeper and reason
 safedupes duplicates ~/Pictures ~/Downloads
 
-# JSON for scripts
+# Machine-readable JSON output for scripts
 safedupes --json duplicates ~/Pictures
 
-# Perceptually similar images (the v2 wedge)
+# Cluster visually similar photos by perceptual hash distance
 safedupes similar --dhash 8 --phash 10 ~/Pictures
 ```
 
-### Reclaim, reversibly
+### Quarantine and restore
 
 ```bash
-safedupes scan ~/Pictures --save pics          # persist a session
+# 1. Save a scan session
+safedupes scan ~/Pictures --save pics
+
+# 2. Preview what would move, then quarantine non-keepers
 safedupes quarantine --session ~/.safedupes/sessions/pics.json --dry-run
 safedupes quarantine --session ~/.safedupes/sessions/pics.json
+
+# 3. Verify the manifest on disk
 safedupes verify ~/.safedupes/manifests/quarantine_*.json
+
+# 4. Restore everything cleanly if you change your mind
 safedupes restore --manifest ~/.safedupes/manifests/quarantine_*.json --dry-run
 safedupes restore --manifest ~/.safedupes/manifests/quarantine_*.json
 ```
 
-### More reclamation tools
+### Disk reclamation utilities
 
 ```bash
-safedupes large --min 500M ~          # big files
-safedupes old --days 365 ~            # untouched for a year
-safedupes hygiene ~                   # empty files/dirs, broken symlinks
-safedupes clean                       # junk rules, PREVIEW ONLY
-safedupes clean --apply               # matched junk goes to quarantine
-safedupes hardlink --session ...      # opt-in same-FS dedup for power users
-safedupes whyfull ~                   # why is my disk still full?
-safedupes smoke                       # self-test the whole safety chain
+safedupes large --min 500M ~          # Find large files
+safedupes old --days 365 ~            # Find files untouched for a year
+safedupes hygiene ~                   # Empty files, empty folders, broken symlinks
+safedupes clean                       # Preview junk-rule matches (read-only)
+safedupes clean --apply               # Quarantine matched junk
+safedupes hardlink --session ...      # Opt-in same-filesystem deduplication
+safedupes whyfull ~                   # Breakdown of what is filling your disk
+safedupes smoke                       # End-to-end safety chain self-test
 ```
 
-### Desktop app
-
-```bash
-cargo run --release -p safedupes-app
-```
-
-Folder picker, non-blocking progress with cancel, thumbnail previews,
-side-by-side similar review, Smart Select reasons, one-click reversible
-quarantine and manifest restore. See [ADR 0001](docs/adr/0001-desktop-ui-framework.md)
-for the egui decision.
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Benchmarks
 
-Measured head to head against the Python v0.1.0 production pipeline on
-identical duplicate-heavy fixtures (see [docs/benchmarks.md](docs/benchmarks.md)):
+Measured head-to-head against Python v0.1.0 on identical duplicate-heavy fixtures (full methodology in [docs/benchmarks.md](docs/benchmarks.md)):
 
 | Fixture | Python v0.1.0 | Rust v2 | Speedup |
 | --- | --- | --- | --- |
 | 780 MiB, 51 files | 0.48 s | 0.30 s | 1.6x |
 | 2.9 GiB, 92 files | 1.62 s | 0.92 s | 1.8x |
 
+Target memory footprint for `safedupes-app` at idle is under 80 MB. The CLI scales worker threads via `--threads`.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
 ## Platforms
 
 | OS | Status | Notes |
 | --- | --- | --- |
-| Linux x86_64 | Primary | Tested here; GTK-free portal folder picker |
-| Windows x86_64 | Primary | CI cross-build via `x86_64-pc-windows-msvc` |
-| macOS | Supported | aarch64 + x86_64, unsigned |
+| Linux `x86_64` | Primary | Native XDG portal folder picker (no GTK dependency) |
+| Windows `x86_64` | Primary | Built in CI via `x86_64-pc-windows-msvc` |
+| macOS `aarch64` | Supported | Unsigned release binary built in CI |
 
-Idle RAM target: under 80 MB for the desktop app; the CLI scales its
-buffer pool to your `--threads` choice.
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-## Workspace layout
+## Architecture
 
-```
+```text
 crates/
   safedupes-core/   scanner, hashing, grouping, perceptual, similar,
                     recommend, quarantine, manifests, findings, cleaner,
                     hardlink, snapshot, diagnostics, config, models, errors
-  safedupes-cli/    headless CLI (scan, duplicates, similar, large, old,
-                    hygiene, clean, quarantine, restore, verify, doctor,
-                    hardlink, snapshot, whyfull, smoke)
-  safedupes-app/    egui desktop review UI
+  safedupes-cli/    headless CLI (15 subcommands + --json mode)
+  safedupes-app/    native egui desktop UI with custom Dark/Light theme
 ```
 
-Deep modules, narrow interfaces: the CLI and GUI touch the core only
-through its public API.
+The CLI and desktop app talk to `safedupes-core` strictly through its public API. See [GLOSSARY.md](GLOSSARY.md), [CODING_STANDARDS.md](CODING_STANDARDS.md), and [docs/adr/](docs/adr/) for design conventions.
 
-## Development
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Roadmap
+
+- [x] Rust workspace rewrite (`safedupes-core`, `safedupes-cli`, `safedupes-app`)
+- [x] Perceptual image clustering (`dHash` + `pHash` + BK-tree)
+- [x] Reversible quarantine with schema-v1 manifests compatible with v0.1.0
+- [x] Native desktop UI with Dark/Light themes, drag-and-drop folders, search, and keeper override
+- [ ] Side-by-side image comparison zoom view in `safedupes-app`
+- [ ] In-app manifest browser for picking any past quarantine batch to restore
+- [ ] Signed installers for Windows and macOS
+
+See [open issues](https://github.com/Tulip9ZZZA/safedupes/issues) to propose features or report bugs.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Contributing
+
+Pull requests are welcome. Before opening a PR, run the full check suite:
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-safedupes smoke
+cargo run -p safedupes-cli -- smoke
 ```
 
-Repo guardrails live in [AGENTS.md](AGENTS.md) and
-[CODING_STANDARDS.md](CODING_STANDARDS.md); domain vocabulary is pinned in
-[GLOSSARY.md](GLOSSARY.md). Architecture decisions are recorded under
-[docs/adr/](docs/adr/).
-
-## Security
-
-Please read [SECURITY.md](SECURITY.md). In short: this tool moves files
-only into quarantine and never phones home; report anything that behaves
-otherwise.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for guidelines and security reporting.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>

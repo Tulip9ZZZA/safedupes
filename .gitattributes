@@ -1,0 +1,4 @@
+# Keep GitHub Languages bar focused on the Rust workspace
+scripts/** linguist-vendored
+assets/** linguist-vendored
+docs/** linguist-documentation
