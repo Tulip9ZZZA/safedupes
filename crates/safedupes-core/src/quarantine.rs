@@ -256,10 +256,7 @@ mod tests {
         let src = base.join("dup.bin");
         fs::write(&src, b"quarantine me").unwrap();
         let size = fs::metadata(&src).unwrap().len();
-        let mtime = {
-            use std::os::unix::fs::MetadataExt;
-            fs::metadata(&src).unwrap().mtime() as f64
-        };
+        let mtime = crate::hashing::meta_mtime(&fs::metadata(&src).unwrap());
         let group_digest = crate::hashing::compute_hash(
             &src,
             crate::config::HashAlgorithm::Blake3,
@@ -291,10 +288,7 @@ mod tests {
         let src = base.join("edit.txt");
         fs::write(&src, b"version one").unwrap();
         let size = fs::metadata(&src).unwrap().len();
-        let mtime = {
-            use std::os::unix::fs::MetadataExt;
-            fs::metadata(&src).unwrap().mtime() as f64
-        };
+        let mtime = crate::hashing::meta_mtime(&fs::metadata(&src).unwrap());
         // Record a stale digest, then the verify gate must refuse because
         // the recorded (fake) digest cannot reproduce from current content.
         let action = quarantine_file(&src, &"0".repeat(64), size, mtime, 1, &cfg);
@@ -312,10 +306,7 @@ mod tests {
         let src = base.join("f.txt");
         fs::write(&src, b"data").unwrap();
         let size = fs::metadata(&src).unwrap().len();
-        let mtime = {
-            use std::os::unix::fs::MetadataExt;
-            fs::metadata(&src).unwrap().mtime() as f64
-        };
+        let mtime = crate::hashing::meta_mtime(&fs::metadata(&src).unwrap());
         let group_digest = crate::hashing::compute_hash(
             &src,
             crate::config::HashAlgorithm::Blake3,
@@ -328,10 +319,7 @@ mod tests {
         let a1 = quarantine_file(&src, &group_digest, size, mtime, 1, &cfg);
         assert_eq!(a1.status, MoveStatus::Success);
         fs::write(&src, b"data").unwrap();
-        let mtime2 = {
-            use std::os::unix::fs::MetadataExt;
-            fs::metadata(&src).unwrap().mtime() as f64
-        };
+        let mtime2 = crate::hashing::meta_mtime(&fs::metadata(&src).unwrap());
         let a2 = quarantine_file(&src, &group_digest, size, mtime2, 1, &cfg);
         assert_eq!(a2.status, MoveStatus::Success);
         assert_ne!(a1.quarantine_path, a2.quarantine_path);
