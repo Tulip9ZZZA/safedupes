@@ -19,6 +19,7 @@
 
 <p>
   <a href="https://github.com/Tulip9ZZZA/safedupes/actions/workflows/ci.yml"><img src="https://github.com/Tulip9ZZZA/safedupes/actions/workflows/ci.yml/badge.svg" alt="CI status"/></a>
+  <a href="https://github.com/Tulip9ZZZA/safedupes/releases/latest"><img src="https://img.shields.io/github/v/release/Tulip9ZZZA/safedupes?color=D95B2B&label=Release" alt="Latest release"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3D5A80.svg" alt="MIT License"/></a>
   <a href="#platforms"><img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows%20%7C%20macOS-D95B2B.svg" alt="Platforms"/></a>
   <a href="#the-safety-model"><img src="https://img.shields.io/badge/Deletes%20Files-Never%20(Quarantine%20Only)-142821.svg" alt="Quarantine Only"/></a>
@@ -64,7 +65,7 @@ Every scan runs offline. Exact duplicates are matched by size and BLAKE3 digest;
 
 | Area | v0.1.0 (Python) | v2 (Rust) |
 | --- | --- | --- |
-| Distribution | Python 3.12 + virtual environment | Native binaries (`safedupes` CLI + `safedupes-app` GUI) |
+| Distribution | Python 3.12 + virtual environment | Native installers (`.deb`, `.AppImage`, `.exe`, `.msi`, `.dmg`) + CLI |
 | Parallel hashing | `ThreadPoolExecutor` (GIL-bound) | `rayon` work-stealing pool with lock-free progress |
 | Grouping hash | SHA-256 | BLAKE3 for grouping, SHA-256 preserved for manifests |
 | Similar images | None | dHash + pHash + BK-tree clustering |
@@ -79,6 +80,7 @@ Both versions share the schema-v1 manifest format, so a quarantine batch created
 ![egui](https://img.shields.io/badge/egui%20%2F%20eframe-3D5A80?style=flat)
 ![BLAKE3](https://img.shields.io/badge/BLAKE3-142821?style=flat)
 ![Rayon](https://img.shields.io/badge/Rayon-D95B2B?style=flat)
+![cargo-packager](https://img.shields.io/badge/cargo--packager-3D5A80?style=flat)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -95,6 +97,7 @@ The desktop app (`safedupes-app`) gives you a review-first workflow without need
 - **Smart Select with manual override**: see why a file is marked `KEEP`, or click `Set as keeper` on any other copy in the group.
 - **Live search and filtering** across duplicate and similar image groups, with thumbnail previews.
 - **Non-blocking scans** with live counters and a `Cancel` button, plus one-click `Restore last` from the top bar.
+- **Native OS integration**: installs with app icons in Linux app menus, Windows Start Menu (with no console window), and macOS Applications.
 
 See [ADR 0001](docs/adr/0001-desktop-ui-framework.md) for why `egui` was chosen over Electron and Tauri.
 
@@ -227,9 +230,9 @@ Target memory footprint for `safedupes-app` at idle is under 80 MB. The CLI scal
 
 | OS | Status | Notes |
 | --- | --- | --- |
-| Linux `x86_64` | Primary | Native XDG portal folder picker (no GTK dependency) |
-| Windows `x86_64` | Primary | Built in CI via `x86_64-pc-windows-msvc` |
-| macOS `aarch64` | Supported | Unsigned release binary built in CI |
+| Linux `x86_64` | Primary | `.deb` (menu icon) and `.AppImage`; native XDG portal folder picker (no GTK dependency) |
+| Windows `x86_64` | Primary | `.exe` (NSIS) and `.msi` (WiX) installers with embedded icon and no console window |
+| macOS `aarch64` | Supported | `.dmg` drag-to-Applications bundle with `.icns` icon (unsigned) |
 
 Linux folder picking uses `xdg-desktop-portal` (included by default on GNOME, KDE, and Ubuntu). On minimal window managers without a portal daemon, drag and drop folders directly into the window instead.
 
@@ -243,7 +246,9 @@ crates/
                     recommend, quarantine, manifests, findings, cleaner,
                     hardlink, snapshot, diagnostics, config, models, errors
   safedupes-cli/    headless CLI (15 subcommands + --json mode)
-  safedupes-app/    native egui desktop UI with custom Dark/Light theme
+  safedupes-app/    native egui desktop UI, Dark/Light theme, Windows icon build.rs
+assets/             app icons (.png, .svg, .ico, .icns) and dark/light README lockups
+Packager.toml       cargo-packager config (.deb, .AppImage, .exe, .msi, .dmg)
 ```
 
 The CLI and desktop app talk to `safedupes-core` strictly through its public API. See [GLOSSARY.md](GLOSSARY.md), [CODING_STANDARDS.md](CODING_STANDARDS.md), and [docs/adr/](docs/adr/) for design conventions.
@@ -256,9 +261,10 @@ The CLI and desktop app talk to `safedupes-core` strictly through its public API
 - [x] Perceptual image clustering (`dHash` + `pHash` + BK-tree)
 - [x] Reversible quarantine with schema-v1 manifests compatible with v0.1.0
 - [x] Native desktop UI with Dark/Light themes, drag-and-drop folders, search, and keeper override
+- [x] Native installers with app icons for Linux (`.deb`, `.AppImage`), Windows (`.exe`, `.msi`), and macOS (`.dmg`)
 - [ ] Side-by-side image comparison zoom view in `safedupes-app`
 - [ ] In-app manifest browser for picking any past quarantine batch to restore
-- [ ] Signed installers for Windows and macOS
+- [ ] Code-signed installers for Windows (Authenticode) and macOS (notarization)
 
 See [open issues](https://github.com/Tulip9ZZZA/safedupes/issues) to propose features or report bugs.
 
