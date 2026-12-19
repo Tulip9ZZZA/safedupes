@@ -49,7 +49,6 @@
     <li><a href="#benchmarks">Benchmarks</a></li>
     <li><a href="#platforms">Platforms</a></li>
     <li><a href="#architecture">Architecture</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#license">License</a></li>
   </ol>
@@ -252,21 +251,6 @@ Packager.toml       cargo-packager config (.deb, .AppImage, .exe, .msi, .dmg)
 ```
 
 The CLI and desktop app talk to `safedupes-core` strictly through its public API. See [GLOSSARY.md](GLOSSARY.md), [CODING_STANDARDS.md](CODING_STANDARDS.md), and [docs/adr/](docs/adr/) for design conventions.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## Roadmap
-
-- [x] Rust workspace rewrite (`safedupes-core`, `safedupes-cli`, `safedupes-app`)
-- [x] Perceptual image clustering (`dHash` + `pHash` + BK-tree)
-- [x] Reversible quarantine with schema-v1 manifests compatible with v0.1.0
-- [x] Native desktop UI with Dark/Light themes, drag-and-drop folders, search, and keeper override
-- [x] Native installers with app icons for Linux (`.deb`, `.AppImage`), Windows (`.exe`, `.msi`), and macOS (`.dmg`)
-- [ ] Side-by-side image comparison zoom view in `safedupes-app`
-- [ ] In-app manifest browser for picking any past quarantine batch to restore
-- [ ] Code-signed installers for Windows (Authenticode) and macOS (notarization)
-
-See [open issues](https://github.com/Tulip9ZZZA/safedupes/issues) to propose features or report bugs.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
