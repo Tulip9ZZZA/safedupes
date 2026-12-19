@@ -37,38 +37,32 @@ jobs:
     permissions:
       contents: write
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - target: x86_64-unknown-linux-gnu
-            os: ubuntu-latest
-            name: safedupes-linux-x86_64
-          - target: x86_64-pc-windows-msvc
-            os: windows-latest
-            name: safedupes-windows-x86_64
-          - target: aarch64-apple-darwin
-            os: macos-latest
-            name: safedupes-macos-aarch64
+          - os: ubuntu-latest
+            formats: deb,appimage
+          - os: windows-latest
+            formats: nsis,wix
+          - os: macos-latest
+            formats: dmg
     runs-on: ${{ matrix.os }}
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
-      - name: Build release
-        run: cargo build --release --target ${{ matrix.target }}
-      - name: Package (unix)
-        if: runner.os != 'Windows'
-        run: |
-          cd target/${{ matrix.target }}/release
-          tar czf ../../../${{ matrix.name }}.tar.gz safedupes safedupes-app
-      - name: Package (windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Compress-Archive -Path target/${{ matrix.target }}/release/safedupes.exe, target/${{ matrix.target }}/release/safedupes-app.exe -DestinationPath ${{ matrix.name }}.zip
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-packager
+      - name: Package native installers
+        run: cargo packager --release --formats ${{ matrix.formats }}
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            safedupes-*.tar.gz
-            safedupes-*.zip
+            target/packager/*.deb
+            target/packager/*.AppImage
+            target/packager/*.exe
+            target/packager/*.msi
+            target/packager/*.dmg
