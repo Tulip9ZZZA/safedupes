@@ -116,13 +116,29 @@ Every guarantee below is enforced in `safedupes-core` and covered by automated t
 
 ## Quick Start
 
-### Option 1: Prebuilt Binaries
+### Option 1: Download the App (Recommended for most users)
 
-Grab the latest archive for Linux (`x86_64`), Windows (`x86_64`), or macOS (`aarch64`) from [GitHub Releases](https://github.com/Tulip9ZZZA/safedupes/releases). Each archive includes both `safedupes` (CLI) and `safedupes-app` (GUI).
+Download the latest archive from [GitHub Releases](https://github.com/Tulip9ZZZA/safedupes/releases) — no Rust toolchain required. Each archive includes both `safedupes-app` (desktop GUI) and `safedupes` (CLI).
 
-### Option 2: Build from Source
+- **Windows:** Download `safedupes-windows-x86_64.zip` -> **Extract All** -> double-click `safedupes-app.exe`. Because the binary is unsigned, Windows SmartScreen may show a warning; click **More info -> Run anyway**.
+- **macOS:** Download `safedupes-macos-aarch64.tar.gz` -> extract -> clear the unsigned-binary Gatekeeper quarantine flag, then launch:
+  ```bash
+  xattr -dr com.apple.quarantine ./safedupes ./safedupes-app
+  ./safedupes-app
+  ```
+- **Linux:** Download `safedupes-linux-x86_64.tar.gz` -> extract -> run `./safedupes-app` (or copy both binaries into `~/.local/bin/` so `safedupes` works from any folder).
 
-Requires Rust `1.80` or newer ([rustup.rs](https://rustup.rs)).
+### Option 2: Install with Cargo (Rust users)
+
+Install both binaries directly into `~/.cargo/bin` (already on your `PATH`):
+
+```bash
+cargo install --git https://github.com/Tulip9ZZZA/safedupes safedupes-cli safedupes-app
+```
+
+### Option 3: Build from Source (Contributors)
+
+**Prerequisites:** Rust `1.80+` ([rustup.rs](https://rustup.rs)) and a C linker (`sudo apt install build-essential` on Ubuntu/Debian, Xcode Command Line Tools on macOS, or Visual Studio C++ Build Tools on Windows). The first `--release` build takes ~1-3 minutes due to LTO; use `cargo run` for faster iteration during development.
 
 ```bash
 git clone https://github.com/Tulip9ZZZA/safedupes.git
@@ -130,15 +146,20 @@ cd safedupes
 cargo build --release
 ```
 
-This builds both binaries into `target/release/`:
+To place both binaries on your `PATH`:
 
 ```bash
-# Run the desktop app
-./target/release/safedupes-app
-
-# Or run the CLI
-./target/release/safedupes --help
+cargo install --path crates/safedupes-cli
+cargo install --path crates/safedupes-app
 ```
+
+### Verify your install (10 seconds)
+
+```bash
+safedupes smoke
+```
+
+Seeing `SMOKE PASS` confirms the binary is on your `PATH` and the scan -> quarantine -> verify -> restore chain is healthy.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -210,6 +231,8 @@ Target memory footprint for `safedupes-app` at idle is under 80 MB. The CLI scal
 | Linux `x86_64` | Primary | Native XDG portal folder picker (no GTK dependency) |
 | Windows `x86_64` | Primary | Built in CI via `x86_64-pc-windows-msvc` |
 | macOS `aarch64` | Supported | Unsigned release binary built in CI |
+
+Linux folder picking uses `xdg-desktop-portal` (included by default on GNOME, KDE, and Ubuntu). On minimal window managers without a portal daemon, drag and drop folders directly into the window instead.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
