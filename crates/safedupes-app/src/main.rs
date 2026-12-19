@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 //! SafeDupes v2 desktop app (egui/eframe).
 //!
 //! Review-first GUI: drag-and-drop or pick folders, watch live scan progress
