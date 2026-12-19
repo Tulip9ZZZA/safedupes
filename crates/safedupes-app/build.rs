@@ -4,6 +4,7 @@ fn main() {
     {
         let mut res = winresource::WindowsResource::new();
         res.set_icon("../../assets/safedupes.ico");
-        res.compile().expect("failed to compile Windows icon resource");
+        res.compile()
+            .expect("failed to compile Windows icon resource");
     }
 }
