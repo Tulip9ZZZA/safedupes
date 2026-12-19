@@ -202,7 +202,7 @@ pub fn verify_file_unchanged(
 }
 
 #[cfg(unix)]
-fn meta_mtime(meta: &std::fs::Metadata) -> f64 {
+pub(crate) fn meta_mtime(meta: &std::fs::Metadata) -> f64 {
     use std::os::unix::fs::MetadataExt;
     // Seconds precision plus nanoseconds, matching st_mtime semantics.
     let secs = meta.mtime() as f64;
@@ -211,7 +211,7 @@ fn meta_mtime(meta: &std::fs::Metadata) -> f64 {
 }
 
 #[cfg(windows)]
-fn meta_mtime(meta: &std::fs::Metadata) -> f64 {
+pub(crate) fn meta_mtime(meta: &std::fs::Metadata) -> f64 {
     use std::time::UNIX_EPOCH;
     meta.modified()
         .ok()
@@ -269,10 +269,7 @@ mod tests {
         let cfg = Config::default();
         let digest = compute_sha256(&p, cfg.chunk_size).unwrap();
         let size = std::fs::metadata(&p).unwrap().len();
-        let mtime = {
-            let meta = std::fs::metadata(&p).unwrap();
-            std::os::unix::fs::MetadataExt::mtime(&meta) as f64
-        };
+        let mtime = meta_mtime(&std::fs::metadata(&p).unwrap());
         assert!(verify_file_unchanged(
             &p,
             &digest,
