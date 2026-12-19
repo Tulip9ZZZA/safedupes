@@ -119,41 +119,41 @@ pub fn apply(ctx: &egui::Context, mode: ThemeMode) -> Palette {
     v.code_bg_color = p.input_bg;
     v.override_text_color = Some(p.text);
     v.window_corner_radius = CornerRadius::same(10);
-    v.window_stroke = Stroke::new(1.0, p.border);
+    v.window_stroke = Stroke::new(1.0_f32, p.border);
     v.selection.bg_fill = p.info_soft;
-    v.selection.stroke = Stroke::new(1.0, p.info);
+    v.selection.stroke = Stroke::new(1.0_f32, p.info);
     v.slider_trailing_fill = true;
     v.interact_cursor = Some(egui::CursorIcon::PointingHand);
 
     let r = CornerRadius::same(8);
     v.widgets.noninteractive.bg_fill = p.panel;
     v.widgets.noninteractive.weak_bg_fill = p.panel;
-    v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, p.border);
-    v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, p.text);
+    v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, p.border);
+    v.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, p.text);
     v.widgets.noninteractive.corner_radius = r;
 
     v.widgets.inactive.bg_fill = p.card;
     v.widgets.inactive.weak_bg_fill = p.card;
-    v.widgets.inactive.bg_stroke = Stroke::new(1.0, p.border);
-    v.widgets.inactive.fg_stroke = Stroke::new(1.0, p.text);
+    v.widgets.inactive.bg_stroke = Stroke::new(1.0_f32, p.border);
+    v.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, p.text);
     v.widgets.inactive.corner_radius = r;
 
     v.widgets.hovered.bg_fill = p.card_hover;
     v.widgets.hovered.weak_bg_fill = p.card_hover;
-    v.widgets.hovered.bg_stroke = Stroke::new(1.0, p.info);
-    v.widgets.hovered.fg_stroke = Stroke::new(1.0, p.text);
+    v.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, p.info);
+    v.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, p.text);
     v.widgets.hovered.corner_radius = r;
 
     v.widgets.active.bg_fill = p.info_soft;
     v.widgets.active.weak_bg_fill = p.info_soft;
-    v.widgets.active.bg_stroke = Stroke::new(1.5, p.info);
-    v.widgets.active.fg_stroke = Stroke::new(1.0, p.text);
+    v.widgets.active.bg_stroke = Stroke::new(1.5_f32, p.info);
+    v.widgets.active.fg_stroke = Stroke::new(1.0_f32, p.text);
     v.widgets.active.corner_radius = r;
 
     v.widgets.open.bg_fill = p.card_hover;
     v.widgets.open.weak_bg_fill = p.card_hover;
-    v.widgets.open.bg_stroke = Stroke::new(1.0, p.info);
-    v.widgets.open.fg_stroke = Stroke::new(1.0, p.text);
+    v.widgets.open.bg_stroke = Stroke::new(1.0_f32, p.info);
+    v.widgets.open.fg_stroke = Stroke::new(1.0_f32, p.text);
     v.widgets.open.corner_radius = r;
 
     style.visuals = v;
@@ -169,7 +169,7 @@ pub fn primary_button(label: &str, p: &Palette) -> egui::Button<'static> {
             .color(p.on_accent),
     )
     .fill(p.accent)
-    .stroke(Stroke::new(1.0, p.accent_hover))
+    .stroke(Stroke::new(1.0_f32, p.accent_hover))
     .corner_radius(CornerRadius::same(8))
     .min_size(Vec2::new(0.0, 32.0))
 }
@@ -182,7 +182,7 @@ pub fn danger_button(label: &str, p: &Palette) -> egui::Button<'static> {
             .color(p.danger),
     )
     .fill(p.danger_soft)
-    .stroke(Stroke::new(1.0, p.danger))
+    .stroke(Stroke::new(1.0_f32, p.danger))
     .corner_radius(CornerRadius::same(8))
     .min_size(Vec2::new(0.0, 32.0))
 }
@@ -191,7 +191,7 @@ pub fn danger_button(label: &str, p: &Palette) -> egui::Button<'static> {
 pub fn secondary_button(label: &str, p: &Palette) -> egui::Button<'static> {
     egui::Button::new(egui::RichText::new(label.to_owned()).color(p.text))
         .fill(p.card)
-        .stroke(Stroke::new(1.0, p.border))
+        .stroke(Stroke::new(1.0_f32, p.border))
         .corner_radius(CornerRadius::same(8))
         .min_size(Vec2::new(0.0, 32.0))
 }
@@ -200,7 +200,7 @@ pub fn secondary_button(label: &str, p: &Palette) -> egui::Button<'static> {
 pub fn badge(ui: &mut egui::Ui, label: &str, fg: Color32, bg: Color32) {
     egui::Frame::new()
         .fill(bg)
-        .stroke(Stroke::new(1.0, fg.linear_multiply(0.55)))
+        .stroke(Stroke::new(1.0_f32, fg.linear_multiply(0.55)))
         .corner_radius(CornerRadius::same(6))
         .inner_margin(Margin::symmetric(8, 3))
         .show(ui, |ui| {
@@ -212,7 +212,7 @@ pub fn badge(ui: &mut egui::Ui, label: &str, fg: Color32, bg: Color32) {
 pub fn card_frame(p: &Palette) -> egui::Frame {
     egui::Frame::new()
         .fill(p.card)
-        .stroke(Stroke::new(1.0, p.border))
+        .stroke(Stroke::new(1.0_f32, p.border))
         .corner_radius(CornerRadius::same(10))
         .inner_margin(Margin::same(14))
 }
