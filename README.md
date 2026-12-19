@@ -116,17 +116,16 @@ Every guarantee below is enforced in `safedupes-core` and covered by automated t
 
 ## Quick Start
 
-### Option 1: Download the App (Recommended for most users)
+### Option 1: Download the Installer (Recommended for most users)
 
-Download the latest archive from [GitHub Releases](https://github.com/Tulip9ZZZA/safedupes/releases) — no Rust toolchain required. Each archive includes both `safedupes-app` (desktop GUI) and `safedupes` (CLI).
+Download the native installer for your OS from [GitHub Releases](https://github.com/Tulip9ZZZA/safedupes/releases) — no Rust toolchain required. Each installer bundles both `SafeDupes` (desktop app with icon) and the `safedupes` CLI.
 
-- **Windows:** Download `safedupes-windows-x86_64.zip` -> **Extract All** -> double-click `safedupes-app.exe`. Because the binary is unsigned, Windows SmartScreen may show a warning; click **More info -> Run anyway**.
-- **macOS:** Download `safedupes-macos-aarch64.tar.gz` -> extract -> clear the unsigned-binary Gatekeeper quarantine flag, then launch:
+- **Linux (Ubuntu / Debian / Mint):** Download the `.deb` package -> double-click to install (or run `sudo apt install ./SafeDupes_*_amd64.deb`). SafeDupes appears right in your app menu. On Fedora, Arch, or other distros, download the `.AppImage`, make it executable, and run it.
+- **Windows:** Download `SafeDupes_*_x64-setup.exe` (or `.msi`) -> double-click to install into the Start Menu with the app icon. Because the installer is unsigned, Windows SmartScreen may show a one-time warning; click **More info -> Run anyway**.
+- **macOS:** Download `SafeDupes_*_aarch64.dmg` -> drag **SafeDupes** into **Applications**. Because the app is unsigned, clear the Gatekeeper quarantine flag once before first launch:
   ```bash
-  xattr -dr com.apple.quarantine ./safedupes ./safedupes-app
-  ./safedupes-app
+  xattr -dr com.apple.quarantine /Applications/SafeDupes.app
   ```
-- **Linux:** Download `safedupes-linux-x86_64.tar.gz` -> extract -> run `./safedupes-app` (or copy both binaries into `~/.local/bin/` so `safedupes` works from any folder).
 
 ### Option 2: Install with Cargo (Rust users)
 
