@@ -250,6 +250,7 @@ pub fn scan_roots(
     // Phase 1: walk everything.
     let mut all: Vec<FileRecord> = Vec::new();
     let mut seen_paths: HashSet<String> = HashSet::new();
+    #[cfg(unix)]
     let mut seen_inodes: HashSet<(u64, u64)> = HashSet::new();
     for root in &canonical {
         if progress.is_cancelled() {
@@ -258,10 +259,12 @@ pub fn scan_roots(
         match scan_directory(root, config, progress) {
             Ok(records) => {
                 for rec in records {
-                    let key = (rec.dev, rec.inode);
                     #[cfg(unix)]
-                    if key.0 != 0 && key.1 != 0 && !seen_inodes.insert(key) {
-                        continue; // Same physical file via hardlink.
+                    {
+                        let key = (rec.dev, rec.inode);
+                        if key.0 != 0 && key.1 != 0 && !seen_inodes.insert(key) {
+                            continue; // Same physical file via hardlink.
+                        }
                     }
                     if !seen_paths.insert(rec.path.clone()) {
                         continue; // Same path via overlapping roots.
