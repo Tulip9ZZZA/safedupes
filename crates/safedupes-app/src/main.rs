@@ -405,7 +405,7 @@ impl SafeDupesApp {
         let p = self.palette;
         let frame = egui::Frame::new()
             .fill(p.panel)
-            .stroke(Stroke::new(1.0, p.border))
+            .stroke(Stroke::new(1.0_f32, p.border))
             .inner_margin(Margin::symmetric(16, 10));
 
         egui::TopBottomPanel::top("topbar")
@@ -470,7 +470,7 @@ impl SafeDupesApp {
         let p = self.palette;
         let active = self.tab == target;
         let (fill, stroke, text_color) = if active {
-            (p.info_soft, Stroke::new(1.0, p.info), p.text)
+            (p.info_soft, Stroke::new(1.0_f32, p.info), p.text)
         } else {
             (Color32::TRANSPARENT, Stroke::NONE, p.text_muted)
         };
@@ -488,7 +488,7 @@ impl SafeDupesApp {
         let p = self.palette;
         let frame = egui::Frame::new()
             .fill(p.panel)
-            .stroke(Stroke::new(1.0, p.border))
+            .stroke(Stroke::new(1.0_f32, p.border))
             .inner_margin(Margin::same(16));
 
         egui::SidePanel::left("controls")
@@ -542,7 +542,7 @@ impl SafeDupesApp {
                 if self.folders.is_empty() {
                     egui::Frame::new()
                         .fill(p.input_bg)
-                        .stroke(Stroke::new(1.0, p.border))
+                        .stroke(Stroke::new(1.0_f32, p.border))
                         .corner_radius(CornerRadius::same(8))
                         .inner_margin(Margin::same(10))
                         .show(ui, |ui| {
@@ -561,7 +561,7 @@ impl SafeDupesApp {
                             for (i, folder) in self.folders.iter().enumerate() {
                                 egui::Frame::new()
                                     .fill(p.input_bg)
-                                    .stroke(Stroke::new(1.0, p.border))
+                                    .stroke(Stroke::new(1.0_f32, p.border))
                                     .corner_radius(CornerRadius::same(6))
                                     .inner_margin(Margin::symmetric(8, 5))
                                     .show(ui, |ui| {
@@ -649,7 +649,7 @@ impl SafeDupesApp {
                 ui.add_space(10.0);
                 egui::Frame::new()
                     .fill(p.keep_soft)
-                    .stroke(Stroke::new(1.0, p.keep.linear_multiply(0.5)))
+                    .stroke(Stroke::new(1.0_f32, p.keep.linear_multiply(0.5)))
                     .corner_radius(CornerRadius::same(8))
                     .inner_margin(Margin::same(10))
                     .show(ui, |ui| {
@@ -674,7 +674,7 @@ impl SafeDupesApp {
         let p = self.palette;
         let frame = egui::Frame::new()
             .fill(p.panel)
-            .stroke(Stroke::new(1.0, p.border))
+            .stroke(Stroke::new(1.0_f32, p.border))
             .inner_margin(Margin::symmetric(16, 8));
 
         egui::TopBottomPanel::bottom("statusbar")
@@ -688,7 +688,8 @@ impl SafeDupesApp {
                     } else {
                         p.keep
                     };
-                    let (rect, _) = ui.allocate_exact_size(Vec2::new(8.0, 8.0), egui::Sense::hover());
+                    let (rect, _) =
+                        ui.allocate_exact_size(Vec2::new(8.0, 8.0), egui::Sense::hover());
                     ui.painter().circle_filled(rect.center(), 4.0, dot_color);
 
                     if self.scanning {
@@ -871,7 +872,10 @@ impl SafeDupesApp {
                 );
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.add(theme::secondary_button("Collapse all", &p)).clicked() {
+                    if ui
+                        .add(theme::secondary_button("Collapse all", &p))
+                        .clicked()
+                    {
                         self.expanded_groups.clear();
                     }
                     if ui.add(theme::secondary_button("Expand all", &p)).clicked() {
@@ -942,7 +946,10 @@ impl SafeDupesApp {
                     let reason = self.exact_groups[gi].keeper_reason.clone();
                     let keeper_idx = self.exact_groups[gi].keeper_index;
                     let files = self.exact_groups[gi].files.clone();
-                    let title = format!("Group #{gid}  -  {file_count} copies of {}", human_bytes(size));
+                    let title = format!(
+                        "Group #{gid}  -  {file_count} copies of {}",
+                        human_bytes(size)
+                    );
                     let badge_text = format!("Reclaim {}", human_bytes(reclaim));
 
                     if let Some(new_keeper) = self.ui_group_card(
@@ -1214,7 +1221,7 @@ impl eframe::App for SafeDupesApp {
                     painter.rect_stroke(
                         screen.shrink(24.0),
                         CornerRadius::same(14),
-                        Stroke::new(2.0, p.accent),
+                        Stroke::new(2.0_f32, p.accent),
                         egui::StrokeKind::Inside,
                     );
                     painter.text(
