@@ -1,0 +1,23 @@
+name = "safedupes"
+product-name = "SafeDupes"
+version = "2.0.1"
+identifier = "io.github.tulip9zzza.safedupes"
+description = "Local-first duplicate finder and disk cleaner with reversible quarantine"
+homepage = "https://github.com/Tulip9ZZZA/safedupes"
+out-dir = "target/packager"
+binaries-dir = "target/release"
+before-packaging-command = "cargo build --release"
+
+icons = [
+  "assets/safedupes-icon-32.png",
+  "assets/safedupes-icon-128.png",
+  "assets/safedupes-icon-256.png",
+  "assets/safedupes-icon-512.png",
+  "assets/safedupes.ico",
+  "assets/safedupes.icns",
+]
+
+binaries = [
+  { path = "safedupes-app", main = true },
+  { path = "safedupes", main = false },
+]
