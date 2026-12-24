@@ -1,6 +1,6 @@
 name = "safedupes"
 product-name = "SafeDupes"
-version = "2.1.0"
+version = "2.1.1"
 identifier = "io.github.tulip9zzza.safedupes"
 description = "Local-first duplicate finder and disk cleaner with reversible quarantine"
 homepage = "https://github.com/Tulip9ZZZA/safedupes"

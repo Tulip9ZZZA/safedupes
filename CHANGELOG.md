@@ -3,6 +3,11 @@
 All notable changes to SafeDupes are documented here.
 Format based on Keep a Changelog; versioning follows SemVer.
 
+## [2.1.1] - 2026-12-24
+
+### Fixed
+- Pin Linux release builds in CI to `ubuntu-22.04` (GLIBC 2.35) instead of `ubuntu-latest` (GLIBC 2.43), so the `.deb` and `.AppImage` run cleanly on Linux Mint 21/22, Ubuntu 22.04/24.04 LTS, Debian 12+, and other Linux distributions without `GLIBC_2.43 not found`.
+
 ## [2.1.0] - 2026-12-24
 
 Major desktop UI/UX craft upgrade and cross-platform release fixes.
