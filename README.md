@@ -91,11 +91,11 @@ Both versions share the schema-v1 manifest format, so a quarantine batch created
 
 The desktop app (`safedupes-app`) gives you a review-first workflow without needing the terminal:
 
-- **Drag-and-drop folders** straight from your file manager, or use the native folder picker.
-- **Dark and Light themes** built from the SafeDupes palette, switchable in one click.
-- **Smart Select with manual override**: see why a file is marked `KEEP`, or click `Set as keeper` on any other copy in the group.
-- **Live search and filtering** across duplicate and similar image groups, with thumbnail previews.
-- **Non-blocking scans** with live counters and a `Cancel` button, plus one-click `Restore last` from the top bar.
+- **Drag-and-drop or one-click folders**: drop folders from your file manager, use the native folder picker (`Ctrl+O`), paste paths with `~` expansion, or click quick-add chips for Pictures, Downloads, and Documents.
+- **Warm Paper Light and Forest Ink Dark themes** built from the SafeDupes brand palette, switchable in one click with AA+ contrast in both modes.
+- **Smart Select with per-group control**: inspect proportional space-savings bars, relative folder paths, plain-English keeper reasons, per-group include/skip checkboxes, and instant `Set as keeper` overrides.
+- **Fast search, sorting, and image preview**: filter live (`Ctrl+F`), sort by largest savings, copy count, or filename, and open side-by-side image previews without blocking the UI thread.
+- **Quarantine history and instant undo**: every quarantine shows an inline `Undo (Restore)` banner, and the built-in Quarantine history tab lets you inspect and restore any past batch with one click.
 - **Native OS integration**: installs with app icons in Linux app menus, Windows Start Menu (with no console window), and macOS Applications.
 
 See [ADR 0001](docs/adr/0001-desktop-ui-framework.md) for why `egui` was chosen over Electron and Tauri.
@@ -120,14 +120,26 @@ Every guarantee below is enforced in `safedupes-core` and covered by automated t
 
 ### Option 1: Download the Installer (Recommended for most users)
 
-Download the native installer for your OS from [GitHub Releases](https://github.com/Tulip9ZZZA/safedupes/releases) — no Rust toolchain required. Each installer bundles both `SafeDupes` (desktop app with icon) and the `safedupes` CLI.
+Download the native installer for your OS from [GitHub Releases](https://github.com/Tulip9ZZZA/safedupes/releases) - no Rust toolchain required. Each installer bundles both `SafeDupes` (desktop app with icon) and the `safedupes` CLI.
 
-- **Linux (Ubuntu / Debian / Mint):** Download the `.deb` package -> double-click to install (or run `sudo apt install ./SafeDupes_*_amd64.deb`). SafeDupes appears right in your app menu. On Fedora, Arch, or other distros, download the `.AppImage`, make it executable, and run it.
-- **Windows:** Download `SafeDupes_*_x64-setup.exe` (or `.msi`) -> double-click to install into the Start Menu with the app icon. Because the installer is unsigned, Windows SmartScreen may show a one-time warning; click **More info -> Run anyway**.
-- **macOS:** Download `SafeDupes_*_aarch64.dmg` -> drag **SafeDupes** into **Applications**. Because the app is unsigned, clear the Gatekeeper quarantine flag once before first launch:
+- **Linux (Ubuntu / Debian / Mint):** Download `safedupes-app_*_amd64.deb` -> double-click to install (or run `sudo apt install ./safedupes-app_*_amd64.deb`). Both **SafeDupes** (in your app menu with its icon) and the `safedupes` CLI (`/usr/bin/safedupes`, ready on `PATH`) are installed automatically.
+- **Linux (Fedora / Arch / other distros):** Download `safedupes-app_*_x86_64.AppImage`, make it executable, and run it:
+  ```bash
+  chmod +x safedupes-app_*_x86_64.AppImage
+  ./safedupes-app_*_x86_64.AppImage
+  ```
+  *(Note: the AppImage runs the desktop GUI directly without adding `safedupes` to `PATH`. For CLI access on non-Debian distros, use Option 2 below.)*
+- **Windows (`x86_64`):** Download `safedupes-app_*_x64-setup.exe` (recommended) or `safedupes-app_*_x64_en-US.msi` -> double-click to install into the Start Menu with the app icon and no console window. Because the installer is unsigned, Windows SmartScreen may show a one-time warning; click **More info -> Run anyway**.
+  *(The bundled `safedupes.exe` CLI lives inside the install folder - `%LOCALAPPDATA%\SafeDupes\` for the `.exe` installer or `C:\Program Files\SafeDupes\` for the `.msi` - add that folder to your Windows `PATH` if you want to run `safedupes` from any terminal.)*
+- **macOS (Apple Silicon `aarch64`):** Download `SafeDupes_*_aarch64.dmg` -> drag **SafeDupes** into **Applications**. Because the app is unsigned, clear the Gatekeeper quarantine flag once before first launch:
   ```bash
   xattr -dr com.apple.quarantine /Applications/SafeDupes.app
   ```
+  To also use the bundled `safedupes` CLI from Terminal, link it into `/usr/local/bin` once:
+  ```bash
+  sudo ln -sf /Applications/SafeDupes.app/Contents/MacOS/safedupes /usr/local/bin/safedupes
+  ```
+  *(Intel Mac `x86_64` users can install from source with Option 2 below.)*
 
 ### Option 2: Install with Cargo (Rust users)
 
@@ -156,11 +168,12 @@ cargo install --path crates/safedupes-app
 
 ### Verify your install (10 seconds)
 
-```bash
-safedupes smoke
-```
-
-Seeing `SMOKE PASS` confirms the binary is on your `PATH` and the scan -> quarantine -> verify -> restore chain is healthy.
+- **Desktop app:** Open **SafeDupes** from your app menu / Start Menu / Applications, pick or drop a folder, and click **Scan**.
+- **CLI (once `safedupes` is on your `PATH`):**
+  ```bash
+  safedupes smoke
+  ```
+  Seeing `SMOKE PASS` confirms the binary is on your `PATH` and the scan -> quarantine -> verify -> restore chain is healthy.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

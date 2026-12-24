@@ -104,7 +104,7 @@ impl Default for Config {
 }
 
 impl Config {
-    /// Data directory: `$SAFEDUPES_HOME` or `~/.safedupes` (v0.1.0 parity).
+    /// Data directory: `$SAFEDUPES_HOME`, `$HOME/.safedupes`, or `%USERPROFILE%\.safedupes`.
     pub fn data_dir() -> PathBuf {
         if let Ok(home) = std::env::var("SAFEDUPES_HOME") {
             if !home.trim().is_empty() {
@@ -112,7 +112,14 @@ impl Config {
             }
         }
         if let Ok(home) = std::env::var("HOME") {
-            return PathBuf::from(home).join(".safedupes");
+            if !home.trim().is_empty() {
+                return PathBuf::from(home).join(".safedupes");
+            }
+        }
+        if let Ok(profile) = std::env::var("USERPROFILE") {
+            if !profile.trim().is_empty() {
+                return PathBuf::from(profile).join(".safedupes");
+            }
         }
         PathBuf::from(".safedupes")
     }

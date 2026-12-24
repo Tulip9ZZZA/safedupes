@@ -14,6 +14,8 @@ eframe = "0.33"
 egui = "0.33"
 image = { workspace = true }
 serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
 rayon = { workspace = true }
 rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }
 

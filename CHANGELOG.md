@@ -3,6 +3,35 @@
 All notable changes to SafeDupes are documented here.
 Format based on Keep a Changelog; versioning follows SemVer.
 
+## [2.1.0] - 2026-12-24
+
+Major desktop UI/UX craft upgrade and cross-platform release fixes.
+
+### Added
+- Built-in **Quarantine history** tab in `safedupes-app` to inspect and restore any past manifest batch with one click.
+- Inline **Undo (Restore)** confirmation banner after quarantining files (Peak-End reversible action feedback).
+- Per-group include/skip selection checkboxes and proportional reclaim meters on every duplicate and similar group.
+- Side-by-side image preview lightbox (`Preview` / click thumbnail) with keeper override directly in the inspector.
+- Group sorting (`Largest savings`, `Most copies`, `Name A-Z`), match counters, inline search clear, and an explicit empty-filter recovery state.
+- Background asynchronous thumbnail decoding so large image libraries never stall the UI thread.
+- Quick-add chips for common OS folders (Pictures, Downloads, Documents), `~` expansion and quote-stripping on manual folder input, reveal-in-folder action per file, and keyboard shortcuts (`Ctrl+O`, `Ctrl+Enter`/`F5`, `Ctrl+F`, `Ctrl+Z`, `Esc`).
+- Custom vector icon painter in `safedupes-app` replacing ASCII chevrons and close markers.
+
+### Changed
+- Aligned Light mode to the brand Warm Paper (`#F7F5F0`) palette and Dark mode to Forest Ink (`#0D1613`), enforcing Signal Orange scarcity for the single active primary CTA.
+- Tucked similarity thresholds behind a collapsible **Scan options** disclosure so first-run onboarding stays calm and clear.
+- Updated `README.md` Quick Start with exact release asset filenames and per-OS CLI `PATH` notes.
+
+### Fixed
+- Linux CI AppImage packaging failure caused by `cargo-packager` caching `AppRun-x86_64` with mode `0744` instead of `0755`, which previously blocked both `.deb` and `.AppImage` release uploads.
+- `Config::data_dir()` on Windows now falls back to `%USERPROFILE%\.safedupes` when `$HOME` is unset, preventing writes to read-only install directories.
+- Non-blocking quarantine progress state (`quarantining`) preventing accidental duplicate clicks while files move.
+
+## [2.0.1] - 2026-12-19
+
+### Added
+- Native installers via `cargo-packager` (`Packager.toml`), embedded Windows `.ico` resource via `build.rs`, and `windows_subsystem = "windows"` to suppress the console window on Windows release builds.
+
 ## [2.0.0] - 2026-12-18
 
 The Python/FastAPI alpha was rebuilt as a Rust workspace. The safety model

@@ -56,8 +56,29 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-packager
-      - name: Package native installers
+      - name: Package native installers (non-Linux)
+        if: runner.os != 'Linux'
         run: cargo packager --release --formats ${{ matrix.formats }}
+      - name: Package native installers (Linux .deb + .AppImage)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo packager --release --formats deb
+          # cargo-packager 0.11.8 caches AppRun-x86_64 with mode 0744, which newer
+          # appimagetool builds reject unless it is 0755 (rwxr-xr-x). If the first
+          # attempt fails after populating the cache, fix permissions and retry once.
+          if ! cargo packager --release --formats appimage; then
+            if [ -f "$HOME/.cache/.cargo-packager/AppImage/AppRun-x86_64" ]; then
+              chmod 0755 "$HOME/.cache/.cargo-packager/AppImage/AppRun-x86_64"
+            fi
+            if [ -d "target/packager/.cargo-packager/appimage/safedupes-app.AppDir" ]; then
+              chmod -R a+rX target/packager/.cargo-packager/appimage/safedupes-app.AppDir
+              chmod 0755 target/packager/.cargo-packager/appimage/safedupes-app.AppDir/AppRun
+            fi
+            cargo packager --release --formats appimage
+          fi
+          ls -lh target/packager/
       - uses: softprops/action-gh-release@v2
         with:
           files: |
