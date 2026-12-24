@@ -831,12 +831,13 @@ impl SafeDupesApp {
         let p = self.palette;
         let frame = egui::Frame::new()
             .fill(p.panel)
+            .outer_margin(Margin::ZERO)
             .inner_margin(Margin::same(16));
 
-        egui::SidePanel::left("controls")
+        let side_resp = egui::SidePanel::left("controls")
             .resizable(false)
             .exact_width(288.0)
-            .show_separator_line(true)
+            .show_separator_line(false)
             .frame(frame)
             .show(ctx, |ui| {
                 let busy = self.scanning || self.quarantining;
@@ -1157,6 +1158,12 @@ impl SafeDupesApp {
                         );
                     });
             });
+        let rect = side_resp.response.rect;
+        ctx.layer_painter(egui::LayerId::background()).vline(
+            rect.right() - 0.5_f32,
+            rect.y_range(),
+            Stroke::new(1.0_f32, p.border_subtle),
+        );
     }
 
     fn ui_statusbar(&mut self, ctx: &egui::Context) {

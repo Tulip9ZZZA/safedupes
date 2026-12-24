@@ -3,6 +3,13 @@
 All notable changes to SafeDupes are documented here.
 Format based on Keep a Changelog; versioning follows SemVer.
 
+## [2.1.2] - 2026-12-24
+
+### Fixed
+- Center the empty-state Goal Gradient rail and live scanning card cleanly at wide and maximized viewports.
+- Replace the default thick `SidePanel` separator gap with a crisp 1px hairline border in both Warm Paper Light and Forest Ink Dark themes.
+- Updated `docs/screenshot.png` with a privacy-redacted live duplicate review capture.
+
 ## [2.1.1] - 2026-12-24
 
 ### Fixed
