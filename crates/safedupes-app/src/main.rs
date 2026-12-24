@@ -1345,40 +1345,46 @@ impl SafeDupesApp {
 
             ui.add_space(32.0);
 
-            // Goal Gradient progress rail (no numbered boxes, clear live progress).
-            egui::Frame::new()
-                .fill(p.panel)
-                .stroke(Stroke::new(1.0_f32, p.border_subtle))
-                .corner_radius(CornerRadius::same(12))
-                .inner_margin(Margin::symmetric(22, 14))
-                .show(ui, |ui| {
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 16.0;
-                        self.ui_goal_step(
-                            ui,
-                            has_folders,
-                            !has_folders,
-                            "Add folders",
-                            "Pick, paste, or drop",
-                        );
-                        icons::inline(ui, Icon::ChevronRight, 13.0, p.border);
-                        self.ui_goal_step(
-                            ui,
-                            false,
-                            has_folders,
-                            "Review keepers",
-                            "Smart Select + override",
-                        );
-                        icons::inline(ui, Icon::ChevronRight, 13.0, p.border);
-                        self.ui_goal_step(
-                            ui,
-                            false,
-                            false,
-                            "Quarantine safely",
-                            "Manifest + 1-click undo",
-                        );
+            // Goal Gradient progress rail, mathematically centered at any window width.
+            let rail_w = 576.0_f32.min((ui.available_width() - 32.0).max(320.0));
+            let side_pad = ((ui.available_width() - rail_w) * 0.5).max(0.0);
+            ui.horizontal(|ui| {
+                ui.add_space(side_pad);
+                egui::Frame::new()
+                    .fill(p.panel)
+                    .stroke(Stroke::new(1.0_f32, p.border_subtle))
+                    .corner_radius(CornerRadius::same(12))
+                    .inner_margin(Margin::symmetric(20, 14))
+                    .show(ui, |ui| {
+                        ui.set_width((rail_w - 40.0).max(280.0));
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 14.0;
+                            self.ui_goal_step(
+                                ui,
+                                has_folders,
+                                !has_folders,
+                                "Add folders",
+                                "Pick, paste, or drop",
+                            );
+                            icons::inline(ui, Icon::ChevronRight, 13.0, p.border);
+                            self.ui_goal_step(
+                                ui,
+                                false,
+                                has_folders,
+                                "Review keepers",
+                                "Smart Select + override",
+                            );
+                            icons::inline(ui, Icon::ChevronRight, 13.0, p.border);
+                            self.ui_goal_step(
+                                ui,
+                                false,
+                                false,
+                                "Quarantine safely",
+                                "Manifest + 1-click undo",
+                            );
+                        });
                     });
-                });
+            });
         });
     }
 
@@ -1414,10 +1420,13 @@ impl SafeDupesApp {
 
     fn ui_scanning_state(&mut self, ui: &mut egui::Ui) {
         let p = self.palette;
-        ui.vertical_centered(|ui| {
-            ui.add_space((ui.available_height() * 0.20).max(32.0));
+        ui.add_space((ui.available_height() * 0.20).max(32.0));
+        let card_w = 500.0_f32.min((ui.available_width() - 32.0).max(320.0));
+        let side_pad = ((ui.available_width() - card_w) * 0.5).max(0.0);
+        ui.horizontal(|ui| {
+            ui.add_space(side_pad);
             theme::card_frame(&p).show(ui, |ui| {
-                ui.set_max_width(500.0);
+                ui.set_width((card_w - 28.0).max(280.0));
                 ui.horizontal(|ui| {
                     ui.spinner();
                     ui.label(

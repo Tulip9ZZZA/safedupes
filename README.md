@@ -86,7 +86,7 @@ Both versions share the schema-v1 manifest format, so a quarantine batch created
 ## Desktop App
 
 <div align="center">
-  <img src="docs/screenshot.png" alt="SafeDupes v2 native desktop interface with the Mint desktop taskbar cropped out" width="860"/>
+  <img src="docs/screenshot.png" alt="SafeDupes desktop interface reviewing duplicate groups with Smart Select keepers and proportional reclaim bars" width="860"/>
 </div>
 
 The desktop app (`safedupes-app`) gives you a review-first workflow without needing the terminal:
